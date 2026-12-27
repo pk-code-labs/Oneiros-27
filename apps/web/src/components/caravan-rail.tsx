@@ -28,32 +28,26 @@ function StopIcon({ kind, className = '' }: { kind: string; className?: string }
   return <svg {...p}><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z" /><path d="M9.5 12l2 2 3.5-4" /></svg>;
 }
 
-function BrandMark({ compact = false }: { compact?: boolean }) {
-  const box = compact ? 'h-10 w-10' : 'h-12 w-12';
-  const img = compact ? 'h-6 w-6' : 'h-7 w-7';
-  return (
-    <span className={`relative grid ${box} shrink-0 place-items-center`} aria-hidden="true">
-      <span className="absolute inset-0 animate-breathe rounded-full bg-marigold/25 blur-md transition-colors duration-300 group-hover:bg-marigold/45" />
-      <span className="absolute inset-0 animate-rangoli-slow rounded-full border border-dashed border-saffron/50 transition-colors duration-300 group-hover:border-saffron" />
-      <span className="absolute inset-1 animate-rangoli-rev rounded-full border border-dotted border-pinkcity/40 transition-colors duration-300 group-hover:border-pinkcity/80" />
-      <span className="absolute inset-0 animate-rangoli-slow">
-        <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron shadow-[0_0_8px_2px_rgba(233,196,106,0.7)]" />
-      </span>
-      <Image src="/logo.webp" alt="" width={64} height={64} priority className={`relative z-10 ${img} animate-bob object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110`} />
-    </span>
-  );
-}
-
-const STOPS: { href: string; label: string; kind: string; hint: string; audiences?: AudienceType[] }[] = [
-  { href: '/', label: 'Start', kind: 'start', hint: 'The festival gate' },
-  { href: '/events', label: 'Events', kind: 'events', hint: '50+ battles & workshops' },
-  { href: '/map', label: 'Campus & GHS Map', kind: 'map', hint: 'Live 3D campus twin' },
-  { href: '/accommodation', label: 'Stay', kind: 'stay', hint: 'Outhouse rooms & gatepass', audiences: ['outhouse'] },
-  { href: '/dashboard', label: 'My Caravan', kind: 'caravan', hint: 'Your registrations' },
-  { href: '/admin', label: 'Admin', kind: 'admin', hint: 'Desk consoles' },
+const STOPS: { href: string; label: string; kind: string; hint: string; numeral: string; audiences?: AudienceType[] }[] = [
+  { href: '/', label: 'Start', kind: 'start', hint: 'The festival gate', numeral: '01' },
+  { href: '/events', label: 'Events', kind: 'events', hint: '50+ battles & workshops', numeral: '02' },
+  { href: '/map', label: 'Campus & GHS Map', kind: 'map', hint: 'Live 3D campus twin', numeral: '03' },
+  { href: '/accommodation', label: 'Stay', kind: 'stay', hint: 'Outhouse rooms & gatepass', numeral: '04', audiences: ['outhouse'] },
+  { href: '/dashboard', label: 'My Caravan', kind: 'caravan', hint: 'Registrations & gatepass', numeral: '05' },
+  { href: '/admin', label: 'Admin', kind: 'admin', hint: 'Desk consoles', numeral: '06' },
 ];
 
-const RAIL_TAGLINES = ['19–21 FEB 2027', 'MUJ JAIPUR', '3 DIN · FULL VIBE', 'PADHARO MHARE DES'];
+const CHAPTERS = [
+  { id: 'prologue', label: 'Prologue', numeral: '00' },
+  { id: 'dunes', label: 'The Dunes', numeral: 'I' },
+  { id: 'twin', label: 'The Twin', numeral: 'II' },
+  { id: 'stars', label: 'Star Nights', numeral: 'III' },
+  { id: 'route', label: 'The Route', numeral: 'IV' },
+  { id: 'darbar', label: 'The Darbar', numeral: 'V' },
+  { id: 'finale', label: 'Finale', numeral: 'VI' },
+];
+
+const TICKER = ['MUJ JAIPUR', '3 DIN · FULL VIBE', 'PADHARO MHARE DES', '19–21 FEB 2027', 'THAR-CORE'];
 
 export function CaravanRail() {
   const pathname = usePathname();
@@ -61,7 +55,7 @@ export function CaravanRail() {
   const { replay } = useIntro();
   const isHome = pathname === '/';
   const [progress, setProgress] = useState(0);
-  const [hoveredStop, setHoveredStop] = useState<number | null>(null);
+  const [chapter, setChapter] = useState(0);
   const frame = useRef(0);
 
   const stops = STOPS.filter((s) => !s.audiences || s.audiences.includes(audience));
@@ -70,7 +64,6 @@ export function CaravanRail() {
   const p = isHome ? progress : activeIndex / Math.max(1, stops.length - 1);
 
   useEffect(() => {
-    if (!isHome) return;
     const onScroll = () => {
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
@@ -86,140 +79,161 @@ export function CaravanRail() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isHome) return;
+    const els = CHAPTERS.map((c) => document.getElementById(c.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          const i = els.indexOf(e.target as HTMLElement);
+          if (i >= 0) setChapter(i);
+        }
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, [isHome]);
+
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-marigold/20 bg-gradient-to-b from-indigo via-indigo to-night px-6 py-8 backdrop-blur-xl lg:flex">
-        {/* Brand */}
-        <Link href="/" className="group mb-8 flex items-center gap-3" aria-label={`${FEST_INFO.name} home`}>
-          <BrandMark />
-          <span className="leading-none">
-            <span className="block font-display text-xl text-desert-sand transition-colors duration-300 group-hover:text-saffron">Oneiros</span>
-            <span className="mt-1 block font-accent text-[11px] font-semibold uppercase tracking-[0.34em] text-saffron">2027</span>
-          </span>
-        </Link>
+      <aside className="rail-panel fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col overflow-hidden lg:flex">
+        <div className="pointer-events-none absolute inset-0 rail-grain" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[10px] rail-perforation" aria-hidden="true" />
 
-        {/* Navigation */}
-        <div className="relative flex-1">
-          {/* Progress track */}
-          <div className="absolute left-[15px] top-2 bottom-2 w-0.5 bg-cream/10" aria-hidden="true" />
-          <div
-            className="absolute left-[15px] top-2 w-0.5 -translate-x-1/2 overflow-hidden rounded-full bg-gradient-to-b from-marigold via-saffron to-rani shadow-[0_0_12px_rgba(255,107,53,0.6)] transition-[height] duration-500"
-            style={{ height: `calc(${p * 100}% - 8px)` }}
-            aria-hidden="true"
-          />
-          
-          {/* Camel indicator */}
-          <div
-            className="absolute left-0 z-10 -translate-x-1/4 text-saffron transition-[top] duration-500 ease-out"
-            style={{ top: `calc(${p * 100}% - 10px)` }}
-            aria-hidden="true"
-          >
-            <CamelIcon className="h-6 w-8 animate-sway drop-shadow-[0_0_12px_rgba(233,196,106,0.9)]" />
-          </div>
-
-          {/* Stop nodes */}
-          <nav className="relative flex flex-col gap-5">
-            {stops.map((stop, idx) => {
-              const active = isActive(stop.href);
-              return (
-                <Link
-                  key={stop.href}
-                  href={stop.href}
-                  onMouseEnter={() => setHoveredStop(idx)}
-                  onMouseLeave={() => setHoveredStop(null)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group relative flex items-center gap-4 pl-8 font-accent text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
-                    active ? 'text-marigold' : 'text-desert-sand/70 hover:text-saffron'
-                  }`}
-                >
-                  {/* Node circle */}
-                  <span className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 transition-all duration-300 ${
-                    active
-                      ? 'border-marigold bg-marigold/20 shadow-[0_0_20px_rgba(255,107,53,0.7)]'
-                      : 'border-sand/30 bg-indigo group-hover:border-saffron group-hover:scale-110'
-                  }`}>
-                    {active && <span className="absolute inset-0 animate-ping rounded-full border-2 border-marigold/60" aria-hidden="true" />}
-                    <StopIcon kind={stop.kind} className="h-4 w-4" />
-                  </span>
-                  
-                  {/* Label */}
-                  <span className="leading-tight">{stop.label}</span>
-                  
-                  {/* Hover tooltip */}
-                  {hoveredStop === idx && (
-                    <span className="pointer-events-none absolute left-full top-1/2 z-30 ml-4 w-48 -translate-y-1/2 rounded-xl border border-saffron/40 bg-indigo/95 px-4 py-3 font-accent text-[11px] font-medium normal-case tracking-normal text-cream/90 shadow-2xl backdrop-blur">
-                      <span className="block text-saffron">{stop.hint}</span>
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+        <div className="relative px-5 pt-6">
+          <Link href="/" className="group block -rotate-1" aria-label={`${FEST_INFO.name} home`}>
+            <span className="brand-chip flex items-center gap-3 px-3 py-2.5">
+              <span className="relative grid h-11 w-11 shrink-0 place-items-center">
+                <span className="absolute inset-0 animate-rangoli-slow rounded-full border border-dashed border-ink/45" />
+                <span className="absolute inset-1 animate-rangoli-rev rounded-full border border-dotted border-riso-magenta/60" />
+                {/* FIX #5: Dark circle behind white logo so it's visible on cream chip */}
+                <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-ink">
+                  <Image src="/logo.webp" alt="" width={28} height={28} priority className="h-5 w-5 object-contain" />
+                </span>
+              </span>
+              <span className="leading-none">
+                <span className="block font-display text-xl text-ink">Oneiros</span>
+                <span className="mt-1 block font-accent text-[10px] font-black uppercase tracking-[0.34em] text-riso-orange">2027</span>
+              </span>
+            </span>
+          </Link>
         </div>
 
-        {/* Bottom controls */}
-        <div className="mt-6 space-y-4">
-          {/* Replay button */}
-          <button
-            type="button"
-            onClick={replay}
-            className="group relative w-full overflow-hidden rounded-full border border-saffron/50 bg-gradient-to-r from-marigold/10 to-saffron/10 px-4 py-3 font-accent text-[11px] font-bold uppercase tracking-[0.2em] text-saffron transition hover:border-saffron hover:from-marigold/20 hover:to-saffron/20"
-          >
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              <span className="text-lg">▶</span>
-              Replay the walk
+        <div className="relative mt-6 flex-1 overflow-y-auto rail-scroll px-5 pb-4">
+          <div className="relative pl-7">
+            <span className="absolute bottom-2 left-[9px] top-2 w-[2px] rail-trail" aria-hidden="true" />
+            <span
+              className="absolute left-[9px] top-2 w-[2px] bg-gradient-to-b from-riso-orange via-riso-magenta to-acid transition-[height] duration-500"
+              style={{ height: `calc(${p * 100}% - 8px)` }}
+              aria-hidden="true"
+            />
+            <span
+              className="absolute left-0 z-10 -translate-x-[3px] text-acid transition-[top] duration-500 ease-out"
+              style={{ top: `calc(${p * 100}% - 10px)` }}
+              aria-hidden="true"
+            >
+              <CamelIcon className="h-6 w-8 animate-sway drop-shadow-[0_0_10px_rgba(198,244,50,0.6)]" />
             </span>
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-saffron/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+
+            <nav className="relative flex flex-col gap-1.5">
+              {stops.map((stop) => {
+                const active = isActive(stop.href);
+                return (
+                  <div key={stop.href}>
+                    <Link
+                      href={stop.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group relative flex items-center gap-3 rounded-xl px-2 py-2.5 transition ${active ? 'bg-acid text-ink' : 'text-cream/75 hover:bg-cream/8 hover:text-paper'}`}
+                    >
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${active ? 'border-ink/40 bg-ink/10' : 'border-cream/20 group-hover:border-acid/60'}`}>
+                        <StopIcon kind={stop.kind} className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-accent text-[13px] font-bold uppercase tracking-[0.12em]">{stop.label}</span>
+                        <span className={`block truncate font-accent text-[9px] uppercase tracking-[0.16em] ${active ? 'text-ink/65' : 'text-cream/40'}`}>{stop.hint}</span>
+                      </span>
+                      <span className={`font-accent text-[10px] font-black tabular-nums ${active ? 'text-ink/70' : 'text-cream/30'}`}>{stop.numeral}</span>
+                    </Link>
+
+                    {isHome && stop.href === '/' && (
+                      <ul className="ml-11 mt-1 space-y-0.5 border-l border-dashed border-cream/20 pl-3">
+                        {CHAPTERS.map((c, i) => (
+                          <li key={c.id}>
+                            <button
+                              type="button"
+                              onClick={() => jump(c.id)}
+                              aria-current={chapter === i ? 'true' : undefined}
+                              className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left font-accent text-[10px] uppercase tracking-[0.18em] transition ${chapter === i ? 'bg-riso-magenta/20 text-riso-magenta' : 'text-cream/45 hover:text-saffron'}`}
+                            >
+                              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${chapter === i ? 'bg-riso-magenta' : 'bg-cream/25'}`} />
+                              <span className="w-5 shrink-0 tabular-nums opacity-70">{c.numeral}</span>
+                              {/* FIX #2: Removed truncate so full chapter names show */}
+                              <span className="whitespace-nowrap">{c.label}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        <div className="relative space-y-3 px-5 pb-5 pt-3">
+          <button type="button" onClick={replay} className="group relative w-full overflow-hidden rounded-xl border border-acid/50 bg-acid/10 px-4 py-2.5 font-accent text-[10px] font-black uppercase tracking-[0.2em] text-acid transition hover:bg-acid hover:text-ink">
+            <span className="relative z-10">▶ Replay the walk</span>
+            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-acid/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </button>
 
-          {/* Audience toggle */}
-          <AudienceToggle />
+          <div className="ticket-stub p-2">
+            <AudienceToggle />
+          </div>
 
-          {/* CA Portal */}
-          <a
-            href={CA_PORTAL_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="group flex items-center gap-2 font-accent text-xs font-semibold uppercase tracking-[0.2em] text-turquoise transition hover:text-saffron"
-          >
-            <span>CA Portal</span>
-            <span className="transition-transform group-hover:translate-x-1">↗</span>
+          <a href={CA_PORTAL_URL} target="_blank" rel="noreferrer" className="stamp-link flex items-center justify-between px-3 py-2 font-accent text-[10px] font-black uppercase tracking-[0.2em]">
+            CA Portal <span aria-hidden="true">↗</span>
           </a>
 
-          {/* Scrolling tagline */}
-          <div className="overflow-hidden rounded-full border border-sand/15 bg-night-soft/60 py-2" aria-hidden="true">
-            <div className="flex w-max animate-marquee gap-8 font-accent text-[9px] font-bold uppercase tracking-[0.28em] text-cream/45">
-              {[...RAIL_TAGLINES, ...RAIL_TAGLINES].map((t, i) => <span key={i}>{t}</span>)}
+          <div className="overflow-hidden rounded-md bg-acid py-1.5" aria-hidden="true">
+            <div className="flex w-max animate-marquee gap-6 font-accent text-[9px] font-black uppercase tracking-[0.26em] text-ink">
+              {[...TICKER, ...TICKER].map((t, i) => <span key={i}>{t}</span>)}
             </div>
           </div>
         </div>
       </aside>
 
-      {/* Mobile header */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-sand/20 bg-indigo/90 backdrop-blur-md lg:hidden">
-        <div className="flex items-center justify-between gap-3 px-4 pr-24 pt-3">
-          <Link href="/" className="group flex items-center gap-2.5" aria-label={`${FEST_INFO.name} home`}>
-            <BrandMark compact />
-            <span className="font-display text-lg text-desert-sand">Oneiros <span className="font-accent text-xs tracking-[0.25em] text-saffron">2027</span></span>
+      <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-ink bg-paper lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <Link href="/" className="flex items-center gap-2.5" aria-label={`${FEST_INFO.name} home`}>
+            {/* FIX #5 mobile: Dark circle behind logo */}
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink">
+              <Image src="/logo.webp" alt="" width={32} height={32} priority className="h-6 w-6 object-contain" />
+            </span>
+            <span className="font-display text-lg text-ink">Oneiros <span className="font-accent text-[11px] font-black tracking-[0.24em] text-riso-orange">2027</span></span>
           </Link>
           <AudienceToggle />
         </div>
-        <nav className="flex items-center gap-1 overflow-x-auto px-3 py-2">
+        <nav className="rail-scroll flex items-center gap-1.5 overflow-x-auto px-3 pb-2.5">
           {stops.map((stop) => (
-            <Link key={stop.href} href={stop.href} aria-current={isActive(stop.href) ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 font-accent text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
-                isActive(stop.href) ? 'border-marigold bg-marigold/15 text-marigold' : 'border-sand/25 text-desert-sand/75 hover:border-saffron hover:text-saffron'
-              }`}>
+            <Link
+              key={stop.href}
+              href={stop.href}
+              aria-current={isActive(stop.href) ? 'page' : undefined}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1.5 font-accent text-[11px] font-bold uppercase tracking-[0.12em] transition ${isActive(stop.href) ? 'bg-ink text-paper' : 'bg-transparent text-ink hover:bg-ink/10'}`}
+            >
               <StopIcon kind={stop.kind} className="h-3.5 w-3.5" />
               {stop.label}
             </Link>
           ))}
-          <button type="button" onClick={replay} className="shrink-0 rounded-full border border-saffron/50 px-3 py-1.5 font-accent text-xs font-semibold uppercase tracking-[0.12em] text-saffron">▶ Walk</button>
+          <button type="button" onClick={replay} className="shrink-0 rounded-full border-2 border-ink bg-acid px-3 py-1.5 font-accent text-[11px] font-bold uppercase tracking-[0.12em] text-ink">▶ Walk</button>
         </nav>
-        <div className="relative h-1 bg-night-soft" aria-hidden="true">
-          <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-marigold via-saffron to-rani transition-[width] duration-300" style={{ width: `${p * 100}%` }} />
+        <div className="relative h-1 bg-ink/15" aria-hidden="true">
+          <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-riso-orange via-riso-magenta to-acid transition-[width] duration-300" style={{ width: `${p * 100}%` }} />
         </div>
       </header>
     </>

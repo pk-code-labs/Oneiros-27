@@ -169,7 +169,7 @@ export function StickerWall() {
     <div className="flex flex-wrap justify-center gap-3">
       {STICKERS.map((s, i) => (
         <button key={s.t} type="button"
-          onClick={() => { setPopped(i); window.dispatchEvent(new Event('oneiros:hype')); setTimeout(() => setPopped(null), 450); }}
+          onClick={() => { setPopped(i); setTimeout(() => setPopped(null), 450); }}
           className={`sticker ${s.c} rounded-lg px-4 py-2 font-accent text-xs font-black uppercase tracking-[0.18em] text-indigo transition hover:scale-105 ${popped === i ? 'animate-pop' : ''}`}
           style={{ rotate: s.r }}>
           {s.t}

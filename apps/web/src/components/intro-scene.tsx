@@ -868,7 +868,6 @@ export function IntroScene({
   const targetZ = useRef(START_Z);
   const currentZ = useRef(START_Z);
   const gateDone = useRef(false);
-  const started = useRef(false);
 
   const pos = useRef(new THREE.Vector3(0, 0, HANDOVER_Z));
   const yaw = useRef(Math.PI);
@@ -885,13 +884,6 @@ export function IntroScene({
   };
   const openNearRef = useRef(openNear);
   openNearRef.current = openNear;
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    window.dispatchEvent(new Event('oneiros:hype'));
-    window.dispatchEvent(new Event('oneiros:intro-start'));
-  }, []);
 
   useEffect(() => {
     const GAME_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'e', ' '];

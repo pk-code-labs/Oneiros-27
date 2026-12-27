@@ -1,11 +1,14 @@
 import Link from 'next/link';
-import { CaravanSection } from '@/components/caravan-section';
 import { CamelIcon } from '@/components/caravan-rail';
+import { HeroCollage } from '@/components/hero-collage';
 import { LivePulse } from '@/components/live-pulse';
 import { ProniteSpotlight } from '@/components/pronite-spotlight';
 import { JourneyMap } from '@/components/journey-map';
-import { PriceBadge } from '@/components/price-badge';
-import { Toran, FloatingLanterns, Countdown, MarqueeTicker, StatsStrip, StickerWall, PosterWall, CrowdSilhouette } from '@/components/fest-visuals';
+import { Toran, Countdown, StatsStrip, StickerWall, CrowdSilhouette } from '@/components/fest-visuals';
+import { KineticText, Reveal, Magnetic, TiltCard, VelocityMarquee } from '@/components/kinetic';
+import { IgniteButton } from '@/components/ignite-button';
+import { PosterCaravan } from '@/components/poster-caravan';
+import { LiveCounter } from '@/components/live-counter';
 
 const REAL_TOUR_URL = 'https://v1.panoskin.com/';
 
@@ -16,146 +19,276 @@ const ROLES = [
   { name: 'Club Portal (Read-Only)', body: 'Live registration counts and CSV for their own events only.' },
 ];
 
+const FAMILIES = [
+  { name: 'Technical', body: 'Hackathons, robotics and coding duels in the Lecture Hall Complex atriums.', tone: 'text-turquoise' },
+  { name: 'Cultural', body: 'Dance, drama, music and the Mr. & Ms. Oneiros crown under the golden dome.', tone: 'text-rani' },
+  { name: 'Other', body: 'Sports on the big ground, talks, informal fun and bazaar crawls.', tone: 'text-saffron' },
+];
+
 export default function HomePage() {
   return (
     <div className="relative">
-      <section className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden px-5 pb-44 text-center sm:min-h-screen sm:px-6 sm:pb-64">
-        <Toran className="absolute inset-x-0 top-0" />
-        <FloatingLanterns />
-        <div className="pointer-events-none absolute -bottom-56 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full backdrop-sun opacity-80" aria-hidden="true" />
-        <svg viewBox="0 0 600 300" className="pointer-events-none absolute bottom-10 left-1/2 w-[min(90vw,44rem)] -translate-x-1/2" aria-hidden="true">
-          {[140, 185, 230].map((r, i) => (
-            <path key={r} d={`M${300 - r} 300 A${r} ${r} 0 0 1 ${300 + r} 300`} fill="none" stroke="var(--color-sand)" strokeWidth="1.5" opacity={0.16 - i * 0.04} />
-          ))}
-        </svg>
-        <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-36 w-full" aria-hidden="true">
-          <path fill="var(--color-charcoal)" opacity="0.85" d="M0 120c240-50 480 30 720 0s480-40 720-10v90H0Z" />
-          <path fill="var(--color-indigo)" d="M0 160c320-30 640 20 960-5 180-15 340 5 480 0v45H0Z" />
-        </svg>
+      <section id="prologue" data-chapter="0" className="relative flex min-h-[96svh] flex-col items-center justify-center overflow-hidden px-5 pb-40 text-center sm:px-6 sm:pb-52">
+        <HeroCollage />
+        <Toran className="absolute inset-x-0 top-0 z-10" />
 
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 animate-rise">
-          <span className="-rotate-2 rounded-md bg-pinkcity px-2.5 py-1 font-accent text-[10px] font-bold uppercase tracking-[0.18em] text-indigo sticker">3 din · full vibe</span>
-        </div>
-        <p className="relative z-10 mt-4 font-display text-xl text-saffron animate-rise">पधारो म्हारे देस</p>
+        <Reveal from="scale" className="relative z-10 mt-10">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <span className="stamp-chip">Manipal University Jaipur</span>
+            <span className="sticker -rotate-2 rounded-md bg-acid px-2.5 py-1 font-accent text-[10px] font-black uppercase tracking-[0.18em] text-ink">3 din · full vibe</span>
+          </div>
+        </Reveal>
 
-        <h1 className="relative z-10 mt-4 font-display text-6xl uppercase leading-[0.9] text-desert-sand poster-shadow sm:text-8xl lg:text-9xl animate-rise">
-          Oneiros<span className="block text-4xl text-saffron sm:text-6xl lg:text-7xl">2027</span>
+        <p className="relative z-10 mt-4 font-display text-xl text-riso-orange">पधारो म्हारे देस</p>
+
+        <h1 className="relative z-10 mt-3 font-display uppercase leading-[0.86] text-paper">
+          <KineticText text="ONEIROS" className="block text-[17vw] leading-[0.84] sm:text-[13vw] lg:text-[10.5rem] drop-shadow-[0_4px_0_rgba(0,0,0,0.5)]" />
+          <span className="mt-3 flex flex-wrap items-center justify-center gap-3">
+            <KineticText text="2027" delay={300} className="block text-[11vw] text-acid sm:text-[8vw] lg:text-[6rem] drop-shadow-[0_4px_0_rgba(0,0,0,0.5)]" />
+            <span className="ink-block -rotate-1 px-4 py-2 font-accent text-sm font-black uppercase tracking-[0.22em] sm:text-lg">Cultural Fest</span>
+          </span>
         </h1>
 
-        <p className="relative z-10 mt-8 max-w-2xl font-serif text-lg italic text-cream/85 sm:text-xl animate-rise">
-          Where the desert meets the divine - three days of culture, chaos and creation on a 156-acre sandstone campus.
-        </p>
+        <Reveal className="relative z-10 mt-7 max-w-2xl">
+          <p className="font-serif text-lg italic leading-relaxed text-paper/80 sm:text-xl">
+            Where the desert meets the divine - three days of culture, chaos and creation on a 156-acre sandstone campus.
+            Scroll, and the sun crosses the sky with you.
+          </p>
+        </Reveal>
 
-        <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3 animate-rise">
-          <PriceBadge inHouse={0} outhouse={249} />
-          <span className="font-accent text-xs uppercase tracking-[0.16em] text-cream/60">In-House: free minor events · Outhouse: stay + Wi-Fi</span>
+        <Reveal className="relative z-10 mt-5" from="scale">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="price-chip">In-House · ₹0 minor events</span>
+            <span className="price-chip price-chip-alt">Outhouse · ₹249 + stay &amp; Wi-Fi</span>
+          </div>
+        </Reveal>
+
+        {/* FIX #1 CTA hierarchy + invisible-button bug: one loud primary, rest are quiet links */}
+        <div className="relative z-10 mt-8 flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
+          <Magnetic>
+            <Link href="/events" className="block rounded-full bg-acid px-10 py-4 font-accent text-sm font-black uppercase tracking-[0.2em] text-ink shadow-[6px_6px_0_rgba(255,90,31,0.9)] transition hover:-translate-y-0.5">
+              Register now →
+            </Link>
+          </Magnetic>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <a href="#dunes" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">Begin the journey ↓</a>
+            <Link href="/map" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">Enter the 3D Map</Link>
+            <Link href="/dashboard" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">My Caravan</Link>
+          </div>
         </div>
 
-        <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-4 animate-rise">
-          <a href="#events-stop" className="rounded-full bg-marigold px-9 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-indigo transition hover:-translate-y-0.5 hover:bg-saffron">Begin the Journey</a>
-          <Link href="/map" className="rounded-full border border-turquoise/60 px-7 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-turquoise transition hover:-translate-y-0.5 hover:bg-turquoise/10">Enter the 3D Map</Link>
-          <a href={REAL_TOUR_URL} target="_blank" rel="noreferrer" className="link-underline font-accent text-xs font-semibold uppercase tracking-[0.2em] text-cream/70 hover:text-saffron">Real campus ↗</a>
-        </div>
+        <Reveal className="relative z-10 mt-9" from="scale">
+          <div className="inline-block -rotate-1 rounded-2xl bg-ink px-5 py-4 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)]">
+            <Countdown />
+          </div>
+        </Reveal>
 
-    
-        <div className="relative z-10 mt-8 animate-rise">
-          <p className="mb-3 font-accent text-[10px] uppercase tracking-[0.3em] text-cream/50">T-minus to the caravan</p>
-          <Countdown />
-        </div>
+        <Reveal className="relative z-10 mt-7" from="scale">
+          <LiveCounter />
+        </Reveal>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 overflow-hidden" aria-hidden="true">
-          <div className="flex w-max gap-10 animate-caravan text-sand/70">
-            {[0, 1, 2].map((i) => <CamelIcon key={i} className="h-10 w-14 animate-camel-walk" />)}
+        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-10 overflow-hidden" aria-hidden="true">
+          <div className="flex w-max animate-caravan gap-10 text-ink/75">
+            {[0, 1, 2].map((i) => <CamelIcon key={i} className="h-9 w-12 animate-camel-walk" />)}
           </div>
         </div>
       </section>
 
-      <MarqueeTicker items={['Pronites', 'Hackathon', 'Mr. & Ms. Oneiros', 'DJ Battle', 'Food Bazaar', 'Comedy Night', 'Dance Battles', 'Robowars', 'Star Nights']} />
-      <MarqueeTicker reverse items={['Bas 3 din · pure chaos', 'Thar-core', 'Dhol > deadlines', 'No sleep club', 'Padharo mhare des', '156 acres of noise']} />
+      <VelocityMarquee items={['Pronites', 'Hackathon', 'Mr. & Ms. Oneiros', 'DJ Battle', 'Food Bazaar', 'Comedy Night', 'Dance Battles', 'Robowars', 'Star Nights']} />
+      <VelocityMarquee tone="turquoise" items={['Bas 3 din · pure chaos', 'Thar-core', 'Dhol > deadlines', 'No sleep club', 'Padharo mhare des', '156 acres of noise']} />
 
-      <section className="bandhej border-b border-sand/15 bg-night-soft/70 py-10">
-        <div className="mx-auto max-w-6xl space-y-8 px-6">
-          <StatsStrip />
-          <StickerWall />
+      <section className="bandhej border-b border-sand/15 bg-night-soft/60 py-10 backdrop-blur-sm">
+        <div className="mx-auto max-w-6xl space-y-8 px-5 sm:px-6">
+          <Reveal><StatsStrip /></Reveal>
+          <Reveal from="scale"><StickerWall /></Reveal>
         </div>
       </section>
 
-      <CaravanSection id="poster-stop" eyebrow="Stop 01 · The Wall" title="Poster Drop" tone="rani">
-        <p className="max-w-2xl leading-relaxed text-cream/75">Six drops, one desert. Hover to tilt, tap a sticker to raise the vibe meter.</p>
-        <div className="mt-8"><PosterWall /></div>
-      </CaravanSection>
+      <section id="dunes" data-chapter="1" className="chapter relative px-5 py-24 sm:px-6 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+          <Reveal from="left">
+            <p className="eyebrow-stamp text-marigold">Chapter I · The Dunes of Competition</p>
+            <h2 className="mt-3 font-display text-5xl leading-none text-desert-sand sm:text-7xl"><KineticText text="Events" /></h2>
+            <p className="mt-5 max-w-2xl leading-relaxed text-cream/75">
+              Fifty-plus battles across three families. Free for In-House, priced for Outhouse, all with rulebooks, rosters and locked-after-payment teams.
+            </p>
+          </Reveal>
 
-      <CaravanSection id="events-stop" eyebrow="Stop 02 · The Dunes of Competition" title="Events" tone="marigold">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[
-            { name: 'Technical', body: 'Hackathons, robotics and coding duels in the Lecture Hall Complex atriums.' },
-            { name: 'Cultural', body: 'Dance, drama, music and the Mr. & Ms. Oneiros crown under the golden dome.' },
-            { name: 'Other', body: 'Sports on the big ground, talks, informal fun and bazaar crawls.' },
-          ].map((cat) => (
-            <div key={cat.name} className="glass-panel mirror-work poster-tilt rounded-2xl p-6">
-              <h3 className="font-display text-2xl text-desert-sand">{cat.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-cream/70">{cat.body}</p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {FAMILIES.map((cat, i) => (
+              <Reveal key={cat.name} from="up" className={`reveal-delay-${i}`}>
+                <TiltCard className="glass-panel mirror-work h-full rounded-2xl p-6">
+                  <span className={`font-accent text-[10px] font-bold uppercase tracking-[0.26em] ${cat.tone}`}>0{i + 1}</span>
+                  <h3 className="mt-3 font-display text-2xl text-desert-sand">{cat.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/70">{cat.body}</p>
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal className="mt-10"><LivePulse /></Reveal>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Magnetic>
+              <Link href="/events" className="block rounded-full bg-marigold px-7 py-3.5 font-accent text-xs font-bold uppercase tracking-[0.2em] text-indigo hover:bg-saffron">Browse all events</Link>
+            </Magnetic>
+            <Magnetic strength={6}>
+              <Link href="/dashboard" className="block rounded-full border border-turquoise/60 px-7 py-3.5 font-accent text-xs font-bold uppercase tracking-[0.2em] text-turquoise hover:bg-turquoise/10">My Caravan</Link>
+            </Magnetic>
+          </div>
+        </div>
+      </section>
+
+      <section id="twin" data-chapter="2" className="chapter relative px-5 py-24 sm:px-6 lg:px-16">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <Reveal from="left">
+            <p className="eyebrow-stamp text-turquoise">Chapter II · Navigate the Campus</p>
+            <h2 className="mt-3 font-display text-5xl leading-none text-desert-sand sm:text-7xl"><KineticText text="The Twin" /></h2>
+            <p className="mt-5 leading-relaxed text-cream/75">
+              A live 3D sandstone twin of MUJ and the GHS area. Four palettes, fourteen scene controls, bloom, reflections, exportable frames —
+              and your personal Wi-Fi card once the Hostel desk assigns it.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {['Venues & Stages', 'Facilities & GHS', 'Barricades & Gates', 'Neon Thar', 'PNG export'].map((l) => (
+                <span key={l} className="rounded-full border border-sand/30 bg-cream/5 px-4 py-1.5 font-accent text-[11px] font-semibold uppercase tracking-[0.16em] text-sand">{l}</span>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className="mt-10"><LivePulse /></div>
-        <Link href="/events" className="link-underline mt-8 inline-block font-accent text-sm font-semibold uppercase tracking-[0.2em] text-marigold hover:text-saffron">Browse all events & filters →</Link>
-      </CaravanSection>
-
-      <CaravanSection id="map-stop" eyebrow="Stop 03 · Navigate the Campus" title="Campus & GHS Map" tone="turquoise">
-        <p className="max-w-2xl leading-relaxed text-cream/75">A live 3D sandstone twin of MUJ with 14 scene controls, four palettes, bloom, reflections and exportable frames.</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          {['Venues & Stages', 'Facilities & GHS', 'Barricades & Entry Gates', 'Neon Thar palette', 'PNG export'].map((l) => (
-            <span key={l} className="rounded-full border border-sand/30 bg-cream/5 px-4 py-1.5 font-accent text-[11px] font-semibold uppercase tracking-[0.16em] text-sand">{l}</span>
-          ))}
-        </div>
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link href="/map" className="rounded-full bg-turquoise px-8 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-indigo transition hover:-translate-y-0.5 hover:bg-saffron">Enter the 3D Map</Link>
-          <a href={REAL_TOUR_URL} target="_blank" rel="noreferrer" className="link-underline font-accent text-xs font-semibold uppercase tracking-[0.2em] text-turquoise hover:text-saffron">Official 360° tour ↗</a>
-        </div>
-      </CaravanSection>
-
-      <CaravanSection id="pronites-stop" eyebrow="Stop 04 · Star Nights" title="Major Events" tone="rani">
-        <ProniteSpotlight />
-      </CaravanSection>
-
-      <CaravanSection id="journey-stop" eyebrow="Stop 05 · The Route" title="Your 3-Day Caravan" tone="saffron">
-        <JourneyMap />
-      </CaravanSection>
-
-      <CaravanSection id="admin-stop" eyebrow="Stop 06 · The Darbar" title="Governance & Access" tone="marigold">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {ROLES.map((role) => (
-            <div key={role.name} className="glass-panel poster-tilt rounded-2xl p-6">
-              <h3 className="font-display text-xl text-desert-sand">{role.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-cream/70">{role.body}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Magnetic>
+                <Link href="/map" className="block rounded-full bg-turquoise px-8 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-indigo hover:bg-saffron">Enter the 3D Map</Link>
+              </Magnetic>
+              <a href={REAL_TOUR_URL} target="_blank" rel="noreferrer" className="link-underline font-accent text-xs font-semibold uppercase tracking-[0.2em] text-turquoise hover:text-saffron">Official 360° tour ↗</a>
             </div>
-          ))}
+          </Reveal>
+
+          <Reveal from="right">
+            <TiltCard className="glass-panel overflow-hidden rounded-3xl p-6">
+              <div className="grid grid-cols-3 gap-3">
+                {['Golden Dome', 'Library', 'LHC Atriums', 'GHS Girls', 'GHS Boys', 'Main Stage', 'Food Bazaar', 'Sports Ground', 'Visitor Gates'].map((n, i) => (
+                  <div key={n} className="rounded-xl border border-sand/20 bg-indigo/60 p-3 text-center">
+                    <span className="block font-display text-2xl text-saffron">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="mt-1 block font-accent text-[9px] uppercase leading-tight tracking-[0.16em] text-cream/65">{n}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-center font-accent text-[10px] uppercase tracking-[0.24em] text-cream/45">Pins you can click, orbit and export</p>
+            </TiltCard>
+          </Reveal>
         </div>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link href="/admin" className="rounded-full border border-marigold/60 px-6 py-3 font-accent text-xs font-bold uppercase tracking-[0.2em] text-marigold transition hover:bg-marigold/10">Admin Overview</Link>
-          <Link href="/dashboard" className="rounded-full border border-saffron/60 px-6 py-3 font-accent text-xs font-bold uppercase tracking-[0.2em] text-saffron transition hover:bg-saffron/10">My Caravan</Link>
+      </section>
+
+      <section id="stars" data-chapter="3" className="chapter relative px-5 py-24 sm:px-6 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+          <Reveal from="left">
+            <p className="eyebrow-stamp text-pinkcity">Chapter III · Star Nights</p>
+            <h2 className="mt-3 font-display text-5xl leading-none text-desert-sand sm:text-7xl"><KineticText text="Major Events" /></h2>
+          </Reveal>
+          <Reveal className="mt-10"><ProniteSpotlight /></Reveal>
         </div>
-      </CaravanSection>
+      </section>
+
+      <VelocityMarquee tone="pinkcity" items={['19 Feb · The Desert Echoes', '20 Feb · Neon Mirage', '21 Feb · Grand Finale', 'Gatepass required', 'Outhouse stay + Wi-Fi']} />
+
+      <section id="route" data-chapter="4" className="chapter relative px-5 py-24 sm:px-6 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+          <Reveal from="left">
+            <p className="eyebrow-stamp text-saffron">Chapter IV · The Route</p>
+            <h2 className="mt-3 font-display text-5xl leading-none text-desert-sand sm:text-7xl"><KineticText text="Your Caravan" /></h2>
+            <p className="mt-5 max-w-2xl leading-relaxed text-cream/75">
+              Three days, one caravan. Your registrations, your team roster, your stay and your gatepass all live in My Caravan —
+              the route below is the shape of the fest.
+            </p>
+          </Reveal>
+          <Reveal className="mt-10"><JourneyMap /></Reveal>
+          <Reveal className="mt-8">
+            <Magnetic>
+              <Link href="/dashboard" className="block w-max rounded-full bg-saffron px-8 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-indigo hover:bg-marigold">Open My Caravan →</Link>
+            </Magnetic>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="darbar" data-chapter="5" className="chapter relative px-5 py-24 sm:px-6 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+          <Reveal from="left">
+            <p className="eyebrow-stamp text-marigold">Chapter V · The Darbar</p>
+            <h2 className="mt-3 font-display text-5xl leading-none text-desert-sand sm:text-7xl"><KineticText text="Governance" /></h2>
+            <p className="mt-5 max-w-2xl leading-relaxed text-cream/75">
+              Four desks run the fest. Payments verified, IDs checked, rooms and Wi-Fi assigned, gatepasses unlocked — every export one click away.
+            </p>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {ROLES.map((role, i) => (
+              <Reveal key={role.name} from="up" className={`reveal-delay-${i % 3}`}>
+                <TiltCard className="glass-panel h-full rounded-2xl p-6">
+                  <h3 className="font-display text-xl text-desert-sand">{role.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-cream/70">{role.body}</p>
+                </TiltCard>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="mt-8">
+            <Magnetic strength={6}>
+              <Link href="/admin" className="block w-max rounded-full border border-marigold/60 px-7 py-3.5 font-accent text-xs font-bold uppercase tracking-[0.2em] text-marigold hover:bg-marigold/10">Admin overview</Link>
+            </Magnetic>
+          </Reveal>
+        </div>
+      </section>
+
+      <PosterCaravan />
+
+      <section id="finale" data-chapter="6" className="chapter relative flex min-h-[80svh] flex-col items-center justify-center px-5 py-24 text-center sm:px-6">
+        <Reveal from="scale">
+          <p className="eyebrow-stamp text-pinkcity">Chapter VI · The Last Night</p>
+          <h2 className="mt-4 font-display text-6xl uppercase leading-none text-desert-sand poster-shadow sm:text-8xl">
+            <KineticText text="Light the sky" />
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl leading-relaxed text-cream/75">
+            The Grand Finale closes the desert. Register, book your stay, collect your gatepass — then come watch the sky burn.
+          </p>
+        </Reveal>
+        <Reveal from="scale" className="mt-9">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <IgniteButton />
+            <Magnetic>
+              <Link href="/events" className="block rounded-full bg-marigold px-8 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-indigo hover:bg-saffron">Register now</Link>
+            </Magnetic>
+            <Magnetic strength={6}>
+              <Link href="/accommodation" className="block rounded-full border border-turquoise/60 px-8 py-4 font-accent text-sm font-bold uppercase tracking-[0.2em] text-turquoise hover:bg-turquoise/10">Book a stay</Link>
+            </Magnetic>
+          </div>
+        </Reveal>
+      </section>
 
       <div className="relative"><CrowdSilhouette /></div>
 
-      <footer className="relative border-t border-sand/20 px-6 py-12 lg:px-16">
+      {/* FIX #2 footer gap: opaque bg-ink so the canvas can't bleed through below */}
+      <footer className="relative border-t border-white/10 bg-ink px-5 py-12 sm:px-6 lg:px-16">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-3 text-marigold">
+          <div className="flex items-center gap-3 text-paper">
             <CamelIcon className="h-8 w-11" />
             <div>
-              <p className="font-display text-lg text-desert-sand">Oneiros 2027</p>
+              <p className="font-display text-lg">Oneiros 2027</p>
+              <p className="font-accent text-[11px] font-black uppercase tracking-[0.28em] text-riso-orange">Manipal University, Jaipur</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-5 font-accent text-xs font-semibold uppercase tracking-[0.2em] text-cream/60">
-            <Link href="/events" className="link-underline hover:text-marigold">Events</Link>
-            <Link href="/map" className="link-underline hover:text-marigold">Map</Link>
-            <Link href="/dashboard" className="link-underline hover:text-marigold">My Caravan</Link>
-            <Link href="/admin" className="link-underline hover:text-marigold">Admin</Link>
+          <div className="flex flex-wrap gap-5 font-accent text-xs font-black uppercase tracking-[0.2em] text-paper/70">
+            <Link href="/events" className="ink-underline hover:text-riso-magenta">Events</Link>
+            <Link href="/accommodation" className="ink-underline hover:text-riso-magenta">Stay</Link>
+            <Link href="/map" className="ink-underline hover:text-riso-magenta">Map</Link>
+            <Link href="/dashboard" className="ink-underline hover:text-riso-magenta">My Caravan</Link>
+            <Link href="/admin" className="ink-underline hover:text-riso-magenta">Admin</Link>
           </div>
         </div>
-        <div className="leheriya mx-auto mt-10 h-3 max-w-6xl opacity-30" aria-hidden="true" />
+        <div className="mt-8 overflow-hidden rounded-md bg-acid py-1.5" aria-hidden="true">
+          <div className="flex w-max animate-marquee gap-6 font-accent text-[10px] font-black uppercase tracking-[0.26em] text-ink">
+            {Array.from({ length: 2 }).map((_, k) => (
+              <span key={k} className="flex gap-6">
+                {['MANIPAL UNIVERSITY JAIPUR', 'ONEIROS', 'CAMPUS', '19–21 FEBRUARY 2027', 'BE THERE'].map((t) => <span key={t}>{t} ✦</span>)}
+              </span>
+            ))}
+          </div>
+        </div>
       </footer>
     </div>
   );

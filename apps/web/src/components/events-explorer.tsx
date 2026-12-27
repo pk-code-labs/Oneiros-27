@@ -1,55 +1,36 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useAudience } from '@/lib/audience-context';
-import { EVENTS, isTeam, loadRegistrations, priceFor, type EventCategory, type Registration } from '@/lib/events-data';
-import { PriceBadge } from './price-badge';
+import { EVENTS, type FestEvent, type EventCategory } from '@/lib/events-data';
 import { EventDrawer } from './event-drawer';
 
-const CATS: { key: 'all' | EventCategory; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'technical', label: 'Technical' },
-  { key: 'cultural', label: 'Cultural' },
-  { key: 'other', label: 'Other' },
-];
-
-const TONE_BG: Record<string, string> = {
-  marigold: 'from-marigold/40',
-  rani: 'from-rani/40',
-  turquoise: 'from-turquoise/40',
-  saffron: 'from-saffron/40',
-};
+const CATEGORIES: Array<EventCategory | 'All'> = ['All', 'technical', 'cultural', 'other'];
+const FEE_FILTERS = ['All', 'Free', 'Paid'] as const;
 
 export function EventsExplorer() {
-  const { audience } = useAudience();
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState<'all' | EventCategory>('all');
-  const [fee, setFee] = useState<'all' | 'free' | 'paid'>('all');
-  const [team, setTeam] = useState<'all' | 'solo' | 'team'>('all');
-  const [regs, setRegs] = useState<Record<string, Registration>>({});
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [cat, setCat] = useState<EventCategory | 'All'>('All');
+  const [fee, setFee] = useState<(typeof FEE_FILTERS)[number]>('All');
+  const [open, setOpen] = useState<FestEvent | null>(null);
 
-  useEffect(() => setRegs(loadRegistrations()), []);
-
-  const list = useMemo(() => {
+  const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return EVENTS.filter((ev) => {
-      if (cat !== 'all' && ev.category !== cat) return false;
-      const price = priceFor(ev, audience);
-      if (fee === 'free' && price !== 0) return false;
-      if (fee === 'paid' && price === 0) return false;
-      if (team === 'solo' && isTeam(ev)) return false;
-      if (team === 'team' && !isTeam(ev)) return false;
-      if (needle && !`${ev.name} ${ev.tag} ${ev.venueName}`.toLowerCase().includes(needle)) return false;
+    return EVENTS.filter((e) => {
+      if (cat !== 'All' && e.category !== cat) return false;
+      if (fee === 'Free' && e.inHouse > 0) return false;
+      if (fee === 'Paid' && e.inHouse === 0) return false;
+      const hay = `${e.name} ${e.venueName} ${e.desc}`.toLowerCase();
+      if (needle && !hay.includes(needle)) return false;
       return true;
     });
-  }, [q, cat, fee, team, audience]);
+  }, [q, cat, fee]);
 
-  const open = EVENTS.find((e) => e.id === openId) ?? null;
-  const chip = (active: boolean) =>
-    `rounded-full border px-4 py-1.5 font-accent text-[11px] font-semibold uppercase tracking-[0.16em] transition ${
-      active ? 'border-marigold bg-marigold/15 text-marigold' : 'border-sand/25 text-cream/60 hover:border-saffron hover:text-saffron'
-    }`;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <div className="space-y-6">
@@ -59,68 +40,60 @@ export function EventsExplorer() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search events, tags, venues…"
           aria-label="Search events"
-          className="w-full max-w-xs rounded-full border border-sand/30 bg-night-soft px-4 py-2 text-sm text-desert-sand placeholder:text-cream/40 focus:border-marigold focus:outline-none"
+          className="w-full rounded-full border border-white/10 bg-ink/60 px-5 py-3 text-sm text-paper placeholder:text-paper/40 backdrop-blur-md focus:border-acid focus:outline-none sm:w-72"
         />
-        {CATS.map((c) => (
-          <button key={c.key} type="button" onClick={() => setCat(c.key)} className={chip(cat === c.key)}>{c.label}</button>
-        ))}
-        <span className="mx-1 h-5 w-px bg-sand/25" aria-hidden="true" />
-        {(['all', 'free', 'paid'] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFee(f)} className={chip(fee === f)}>{f === 'all' ? 'Any fee' : f}</button>
-        ))}
-        {(['all', 'solo', 'team'] as const).map((t) => (
-          <button key={t} type="button" onClick={() => setTeam(t)} className={chip(team === t)}>{t === 'all' ? 'Any size' : t}</button>
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={cat === c}
+              onClick={() => setCat(c)}
+              className={`rounded-full border px-3.5 py-1.5 font-accent text-[10px] font-bold uppercase tracking-[0.16em] transition ${
+                cat === c ? 'border-acid bg-acid/15 text-acid' : 'border-white/10 text-paper/60 hover:border-acid hover:text-acid'
+              }`}
+            >
+              {c === 'All' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex gap-2">
+          {FEE_FILTERS.map((f) => (
+            <button key={f} type="button" aria-pressed={fee === f} onClick={() => setFee(f)}
+              className={`rounded-full border px-3 py-1.5 font-accent text-[10px] font-bold uppercase tracking-[0.16em] transition ${fee === f ? 'border-turquoise bg-turquoise/15 text-turquoise' : 'border-white/10 text-paper/60 hover:border-turquoise hover:text-turquoise'}`}>{f}</button>
+          ))}
+        </div>
       </div>
 
-      <p className="font-accent text-[11px] uppercase tracking-[0.24em] text-cream/50">
-        {list.length} of {EVENTS.length} events · demo seed until the live API lands
-      </p>
-
-      {list.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-10 text-center">
-          <p className="font-display text-2xl text-desert-sand">Nothing in this dune.</p>
-          <p className="mt-2 text-sm text-cream/60">No events match those filters.</p>
-          <button
-            type="button"
-            onClick={() => { setQ(''); setCat('all'); setFee('all'); setTeam('all'); }}
-            className="mt-5 rounded-full border border-marigold px-6 py-2 font-accent text-xs font-bold uppercase tracking-[0.2em] text-marigold hover:bg-marigold/10"
-          >
-            Clear filters
-          </button>
+      {filtered.length === 0 ? (
+        <div className="glass-panel rounded-2xl p-12 text-center">
+          <p className="font-display text-2xl text-paper">No events match your filters.</p>
+          <button type="button" onClick={() => { setQ(''); setCat('All'); setFee('All'); }} className="mt-4 rounded-full border border-acid px-5 py-2 font-accent text-[10px] font-bold uppercase tracking-[0.18em] text-acid">Clear filters</button>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((ev) => {
-            const reg = regs[ev.id];
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((e) => {
+            const free = e.inHouse === 0;
             return (
               <button
-                key={ev.id}
+                key={e.id}
                 type="button"
-                onClick={() => setOpenId(ev.id)}
-                className="glass-panel group overflow-hidden rounded-2xl text-left transition duration-300 hover:-translate-y-1 hover:border-marigold/60"
+                onClick={() => setOpen(e)}
+                className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink/60 p-6 text-left backdrop-blur-md transition-all hover:border-acid/50 hover:bg-ink/80"
               >
-                <div className={`relative h-20 bg-gradient-to-br ${TONE_BG[ev.tone]} via-night-soft to-night`}>
-                  <div className="absolute inset-0 backdrop-halftone opacity-30" aria-hidden="true" />
-                  <span className="absolute left-4 top-3 rounded-full bg-indigo/70 px-3 py-1 font-accent text-[10px] font-bold uppercase tracking-[0.2em] text-saffron">{ev.tag}</span>
-                  {reg && (
-                    <span className="absolute right-3 top-3 rounded-full bg-turquoise/20 px-3 py-1 font-accent text-[10px] font-bold uppercase tracking-[0.16em] text-turquoise">
-                      {reg.status === 'registered' ? 'Registered' : reg.status === 'paid' ? 'Paid' : 'In verification'}
-                    </span>
-                  )}
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="rounded-full border border-white/20 bg-white/5 px-2.5 py-0.5 font-accent text-[9px] font-bold uppercase tracking-[0.16em] text-paper/70">{e.tag}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 font-accent text-[9px] font-bold uppercase tracking-[0.16em] ${free ? 'border-turquoise/40 bg-turquoise/10 text-turquoise' : 'border-riso-orange/40 bg-riso-orange/10 text-riso-orange'}`}>
+                    {free ? 'Free' : `₹${e.inHouse}`}
+                  </span>
                 </div>
-                <div className="space-y-3 p-5">
-                  <h3 className="font-display text-xl text-desert-sand transition-colors group-hover:text-saffron">{ev.name}</h3>
-                  <p className="font-accent text-[11px] uppercase tracking-[0.18em] text-cream/55">{ev.day} · {ev.time}</p>
-                  <p className="text-xs text-cream/65">{ev.venueName}</p>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <PriceBadge inHouse={ev.inHouse} outhouse={ev.outhouse} />
-                    {isTeam(ev) && (
-                      <span className="rounded-full border border-sand/30 px-3 py-1 font-accent text-[10px] uppercase tracking-[0.16em] text-sand">
-                        Team {ev.teamMin}-{ev.teamMax}
-                      </span>
-                    )}
-                  </div>
+                <h3 className="mt-2 font-display text-xl leading-tight text-paper group-hover:text-acid transition-colors">{e.name}</h3>
+                <p className="mt-2 font-accent text-[10px] uppercase tracking-[0.16em] text-paper/50">{e.day} · {e.venueName}</p>
+                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-paper/70">{e.desc}</p>
+                <div className="mt-auto pt-4">
+                  <span className="inline-flex items-center gap-1.5 font-accent text-[10px] font-bold uppercase tracking-[0.16em] text-acid opacity-0 transition-opacity group-hover:opacity-100">
+                    View details <span aria-hidden="true">→</span>
+                  </span>
                 </div>
               </button>
             );
@@ -131,9 +104,9 @@ export function EventsExplorer() {
       {open && (
         <EventDrawer
           event={open}
-          registration={regs[open.id] ?? null}
-          onClose={() => setOpenId(null)}
-          onSaved={(all) => setRegs(all)}
+          registration={null}
+          onClose={() => setOpen(null)}
+          onSaved={() => {}}
         />
       )}
     </div>
