@@ -110,7 +110,6 @@ export function CaravanRail() {
               <span className="relative grid h-11 w-11 shrink-0 place-items-center">
                 <span className="absolute inset-0 animate-rangoli-slow rounded-full border border-dashed border-ink/45" />
                 <span className="absolute inset-1 animate-rangoli-rev rounded-full border border-dotted border-riso-magenta/60" />
-                {/* FIX #5: Dark circle behind white logo so it's visible on cream chip */}
                 <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-ink">
                   <Image src="/logo.webp" alt="" width={28} height={28} priority className="h-5 w-5 object-contain" />
                 </span>
@@ -160,7 +159,7 @@ export function CaravanRail() {
                     </Link>
 
                     {isHome && stop.href === '/' && (
-                      <ul className="ml-11 mt-1 space-y-0.5 border-l border-dashed border-cream/20 pl-3">
+                      <ul className="ml-10 mt-1 space-y-0.5 border-l border-dashed border-cream/20 pl-3">
                         {CHAPTERS.map((c, i) => (
                           <li key={c.id}>
                             <button
@@ -171,7 +170,6 @@ export function CaravanRail() {
                             >
                               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${chapter === i ? 'bg-riso-magenta' : 'bg-cream/25'}`} />
                               <span className="w-5 shrink-0 tabular-nums opacity-70">{c.numeral}</span>
-                              {/* FIX #2: Removed truncate so full chapter names show */}
                               <span className="whitespace-nowrap">{c.label}</span>
                             </button>
                           </li>
@@ -210,7 +208,6 @@ export function CaravanRail() {
       <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-ink bg-paper lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2.5" aria-label={`${FEST_INFO.name} home`}>
-            {/* FIX #5 mobile: Dark circle behind logo */}
             <span className="grid h-8 w-8 place-items-center rounded-full bg-ink">
               <Image src="/logo.webp" alt="" width={32} height={32} priority className="h-6 w-6 object-contain" />
             </span>

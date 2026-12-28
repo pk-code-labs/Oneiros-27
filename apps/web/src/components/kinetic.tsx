@@ -85,7 +85,6 @@ export function VelocityMarquee({ items, tone = 'marigold' }: { items: string[];
     if (!el) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0; let x = 0; let lastY = window.scrollY; let vel = 0; let last = performance.now();
-    const row = items.join('  ✦  ') + '  ✦  ';
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;

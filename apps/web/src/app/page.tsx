@@ -1,14 +1,13 @@
 import Link from 'next/link';
 import { CamelIcon } from '@/components/caravan-rail';
-import { HeroCollage } from '@/components/hero-collage';
+import { Arrival } from '@/components/arrival';
 import { LivePulse } from '@/components/live-pulse';
 import { ProniteSpotlight } from '@/components/pronite-spotlight';
 import { JourneyMap } from '@/components/journey-map';
-import { Toran, Countdown, StatsStrip, StickerWall, CrowdSilhouette } from '@/components/fest-visuals';
+import { StatsStrip, StickerWall, CrowdSilhouette } from '@/components/fest-visuals';
 import { KineticText, Reveal, Magnetic, TiltCard, VelocityMarquee } from '@/components/kinetic';
 import { IgniteButton } from '@/components/ignite-button';
 import { PosterCaravan } from '@/components/poster-caravan';
-import { LiveCounter } from '@/components/live-counter';
 
 const REAL_TOUR_URL = 'https://v1.panoskin.com/';
 
@@ -28,71 +27,7 @@ const FAMILIES = [
 export default function HomePage() {
   return (
     <div className="relative">
-      <section id="prologue" data-chapter="0" className="relative flex min-h-[96svh] flex-col items-center justify-center overflow-hidden px-5 pb-40 text-center sm:px-6 sm:pb-52">
-        <HeroCollage />
-        <Toran className="absolute inset-x-0 top-0 z-10" />
-
-        <Reveal from="scale" className="relative z-10 mt-10">
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <span className="stamp-chip">Manipal University Jaipur</span>
-            <span className="sticker -rotate-2 rounded-md bg-acid px-2.5 py-1 font-accent text-[10px] font-black uppercase tracking-[0.18em] text-ink">3 din · full vibe</span>
-          </div>
-        </Reveal>
-
-        <p className="relative z-10 mt-4 font-display text-xl text-riso-orange">पधारो म्हारे देस</p>
-
-        <h1 className="relative z-10 mt-3 font-display uppercase leading-[0.86] text-paper">
-          <KineticText text="ONEIROS" className="block text-[17vw] leading-[0.84] sm:text-[13vw] lg:text-[10.5rem] drop-shadow-[0_4px_0_rgba(0,0,0,0.5)]" />
-          <span className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            <KineticText text="2027" delay={300} className="block text-[11vw] text-acid sm:text-[8vw] lg:text-[6rem] drop-shadow-[0_4px_0_rgba(0,0,0,0.5)]" />
-            <span className="ink-block -rotate-1 px-4 py-2 font-accent text-sm font-black uppercase tracking-[0.22em] sm:text-lg">Cultural Fest</span>
-          </span>
-        </h1>
-
-        <Reveal className="relative z-10 mt-7 max-w-2xl">
-          <p className="font-serif text-lg italic leading-relaxed text-paper/80 sm:text-xl">
-            Where the desert meets the divine - three days of culture, chaos and creation on a 156-acre sandstone campus.
-            Scroll, and the sun crosses the sky with you.
-          </p>
-        </Reveal>
-
-        <Reveal className="relative z-10 mt-5" from="scale">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="price-chip">In-House · ₹0 minor events</span>
-            <span className="price-chip price-chip-alt">Outhouse · ₹249 + stay &amp; Wi-Fi</span>
-          </div>
-        </Reveal>
-
-        {/* FIX #1 CTA hierarchy + invisible-button bug: one loud primary, rest are quiet links */}
-        <div className="relative z-10 mt-8 flex flex-col items-center gap-5 sm:flex-row sm:gap-6">
-          <Magnetic>
-            <Link href="/events" className="block rounded-full bg-acid px-10 py-4 font-accent text-sm font-black uppercase tracking-[0.2em] text-ink shadow-[6px_6px_0_rgba(255,90,31,0.9)] transition hover:-translate-y-0.5">
-              Register now →
-            </Link>
-          </Magnetic>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            <a href="#dunes" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">Begin the journey ↓</a>
-            <Link href="/map" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">Enter the 3D Map</Link>
-            <Link href="/dashboard" className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-paper/85 transition hover:text-acid">My Caravan</Link>
-          </div>
-        </div>
-
-        <Reveal className="relative z-10 mt-9" from="scale">
-          <div className="inline-block -rotate-1 rounded-2xl bg-ink px-5 py-4 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9)]">
-            <Countdown />
-          </div>
-        </Reveal>
-
-        <Reveal className="relative z-10 mt-7" from="scale">
-          <LiveCounter />
-        </Reveal>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-10 overflow-hidden" aria-hidden="true">
-          <div className="flex w-max animate-caravan gap-10 text-ink/75">
-            {[0, 1, 2].map((i) => <CamelIcon key={i} className="h-9 w-12 animate-camel-walk" />)}
-          </div>
-        </div>
-      </section>
+      <Arrival />
 
       <VelocityMarquee items={['Pronites', 'Hackathon', 'Mr. & Ms. Oneiros', 'DJ Battle', 'Food Bazaar', 'Comedy Night', 'Dance Battles', 'Robowars', 'Star Nights']} />
       <VelocityMarquee tone="turquoise" items={['Bas 3 din · pure chaos', 'Thar-core', 'Dhol > deadlines', 'No sleep club', 'Padharo mhare des', '156 acres of noise']} />
@@ -262,7 +197,6 @@ export default function HomePage() {
 
       <div className="relative"><CrowdSilhouette /></div>
 
-      {/* FIX #2 footer gap: opaque bg-ink so the canvas can't bleed through below */}
       <footer className="relative border-t border-white/10 bg-ink px-5 py-12 sm:px-6 lg:px-16">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-3 text-paper">

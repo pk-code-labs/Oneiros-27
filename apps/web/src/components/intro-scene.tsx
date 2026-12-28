@@ -158,7 +158,6 @@ function useLoadedTexture(src: string, makeFallback: () => THREE.CanvasTexture) 
       () => { /* keep fallback */ },
     );
     return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
   return tex;
 }
