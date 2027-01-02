@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
+import { InvitationsController } from './invitations.controller';
+import { RegistrationsController } from './registrations.controller';
+import { RegistrationsService } from './registrations.service';
 
-// Free Solo, Paid Solo, Flat-Fee Team, Per-User Team + teammate linking & roster lock.
-@Module({})
+@Module({
+  controllers: [RegistrationsController, InvitationsController],
+  providers: [RegistrationsService],
+  exports: [RegistrationsService],
+})
 export class RegistrationsModule {}
