@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
-import { CaravanSection } from '@/components/caravan-section';
-import { EventsExplorer } from '@/components/events-explorer';
+import { EventsDiscovery } from '@/components/events';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Events | Oneiros 2027',
-  description: 'Browse Technical, Cultural and Other events with Free/Paid and Solo/Team filters, rulebooks, prizes and registration.',
+  description:
+    'Discover Major and Minor events across Technical, Cultural, and Other categories at Oneiros 2027 — Manipal University Jaipur.',
 };
 
 export default function EventsPage() {
-  return (
-    <CaravanSection id="events" eyebrow="Stop 02 · Browse & Register" title="Events" tone="marigold">
-      <EventsExplorer />
-    </CaravanSection>
-  );
+  return <EventsDiscovery />;
 }
